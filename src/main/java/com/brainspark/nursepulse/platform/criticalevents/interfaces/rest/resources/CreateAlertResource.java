@@ -20,10 +20,6 @@ public record CreateAlertResource(
 
         @NotBlank
         @Size(max = 255)
-        String description,
-
-        @NotBlank
-        @Size(max = 120)
-        String triggeredBy
+        String description
 ) {
 }

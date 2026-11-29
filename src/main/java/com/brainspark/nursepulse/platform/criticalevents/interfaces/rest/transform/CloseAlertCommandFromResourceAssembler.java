@@ -8,10 +8,10 @@ public final class CloseAlertCommandFromResourceAssembler {
     private CloseAlertCommandFromResourceAssembler() {
     }
 
-    public static CloseAlertCommand toCommandFromResource(Long alertId, CloseAlertResource resource) {
+    public static CloseAlertCommand toCommandFromResource(Long alertId, CloseAlertResource resource, String closedBy) {
         return new CloseAlertCommand(
                 alertId,
-                resource.closedBy(),
+                closedBy,
                 resource.resolutionNotes()
         );
     }

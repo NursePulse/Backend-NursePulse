@@ -17,7 +17,6 @@ import java.util.Map;
  * @param entityType  the category of the audited clinical entity
  * @param entityId    the opaque string identifier of that entity
  * @param actionType  the nature (type) of the action
- * @param performedBy identifier of the actor (user id, service name, etc.)
  * @param performedAt optional ISO-8601 instant; the service defaults to {@code now()} when absent
  * @param metadata    optional JSON object with extra context (will be serialized to a string)
  *
@@ -41,10 +40,6 @@ public record CreateAuditLogResource(
         @NotNull(message = "actionType is required")
         @Schema(description = "Type of the clinical action", example = "CREATE")
         AuditActionType actionType,
-
-        @NotBlank(message = "performedBy must not be blank")
-        @Schema(description = "Staff member who performed the action", example = "nurse-user-15")
-        String performedBy,
 
         @Nullable
         @Schema(description = "Instant the action occurred (using ISO-8601). Defaults to server time when absent.",

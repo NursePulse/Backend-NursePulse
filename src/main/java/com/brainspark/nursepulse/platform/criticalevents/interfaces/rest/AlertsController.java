@@ -5,7 +5,6 @@ import com.brainspark.nursepulse.platform.criticalevents.application.queryservic
 import com.brainspark.nursepulse.platform.criticalevents.domain.model.queries.GetAlertByIdQuery;
 import com.brainspark.nursepulse.platform.criticalevents.domain.model.queries.GetAlertsByPatientIdQuery;
 import com.brainspark.nursepulse.platform.criticalevents.domain.model.queries.GetAllAlertsQuery;
-import com.brainspark.nursepulse.platform.criticalevents.interfaces.rest.resources.AttendAlertResource;
 import com.brainspark.nursepulse.platform.criticalevents.interfaces.rest.resources.CloseAlertResource;
 import com.brainspark.nursepulse.platform.criticalevents.interfaces.rest.resources.CreateAlertResource;
 import com.brainspark.nursepulse.platform.criticalevents.interfaces.rest.transform.AlertResourceFromEntityAssembler;
@@ -17,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -38,8 +38,8 @@ public class AlertsController {
     }
 
     @PostMapping(consumes = APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> createAlert(@RequestBody @Valid CreateAlertResource resource) {
-        var command = CreateAlertCommandFromResourceAssembler.toCommandFromResource(resource);
+    public ResponseEntity<?> createAlert(@RequestBody @Valid CreateAlertResource resource, Authentication authentication) {
+        var command = CreateAlertCommandFromResourceAssembler.toCommandFromResource(resource, authentication.getName());
         var result = alertCommandService.handle(command);
 
         return ResponseEntityAssembler.toResponseEntityFromResult(
@@ -89,12 +89,12 @@ public class AlertsController {
         );
     }
 
-    @PatchMapping(value = "/{alertId}/attend", consumes = APPLICATION_JSON_VALUE)
+    @PatchMapping(value = "/{alertId}/attend")
     public ResponseEntity<?> attendAlert(
             @PathVariable Long alertId,
-            @RequestBody @Valid AttendAlertResource resource
+            Authentication authentication
     ) {
-        var command = AttendAlertCommandFromResourceAssembler.toCommandFromResource(alertId, resource);
+        var command = AttendAlertCommandFromResourceAssembler.toCommandFromResource(alertId, authentication.getName());
         var result = alertCommandService.handle(command);
 
         return ResponseEntityAssembler.toResponseEntityFromResult(
@@ -107,9 +107,10 @@ public class AlertsController {
     @PatchMapping(value = "/{alertId}/close", consumes = APPLICATION_JSON_VALUE)
     public ResponseEntity<?> closeAlert(
             @PathVariable Long alertId,
-            @RequestBody @Valid CloseAlertResource resource
+            @RequestBody @Valid CloseAlertResource resource,
+            Authentication authentication
     ) {
-        var command = CloseAlertCommandFromResourceAssembler.toCommandFromResource(alertId, resource);
+        var command = CloseAlertCommandFromResourceAssembler.toCommandFromResource(alertId, resource, authentication.getName());
         var result = alertCommandService.handle(command);
 
         return ResponseEntityAssembler.toResponseEntityFromResult(

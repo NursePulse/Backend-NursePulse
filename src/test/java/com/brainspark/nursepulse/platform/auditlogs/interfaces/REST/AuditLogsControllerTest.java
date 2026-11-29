@@ -57,7 +57,6 @@ class AuditLogsControllerTest {
                 AuditedEntityType.CLINICAL_EVENT,
                 "event-7",
                 AuditActionType.CREATE,
-                "forged.user",
                 Instant.parse("2026-07-06T12:00:00Z"),
                 Map.of("description", "Clinical event created")
         );

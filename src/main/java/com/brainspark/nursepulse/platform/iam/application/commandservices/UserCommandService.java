@@ -1,6 +1,8 @@
 package com.brainspark.nursepulse.platform.iam.application.commandservices;
 
 import com.brainspark.nursepulse.platform.iam.domain.model.aggregates.User;
+import com.brainspark.nursepulse.platform.iam.domain.model.commands.ForgotPasswordCommand;
+import com.brainspark.nursepulse.platform.iam.domain.model.commands.ResetPasswordCommand;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.SignInCommand;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.SignUpCommand;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.UpdateUserRolesCommand;
@@ -44,5 +46,22 @@ public interface UserCommandService {
      * @return the verified user aggregate, or an application error
      */
     Result<User, ApplicationError> handle(VerifyEmailCommand command);
+
+    /**
+     * Handles a password reset request. Always succeeds from the caller's perspective
+     * regardless of whether the email is registered, to avoid user enumeration.
+     *
+     * @param command forgot password command
+     * @return success, or an application error for infrastructure-level failures
+     */
+    Result<Void, ApplicationError> handle(ForgotPasswordCommand command);
+
+    /**
+     * Handles the completion of a password reset using the token sent by email.
+     *
+     * @param command reset password command
+     * @return the updated user aggregate, or an application error
+     */
+    Result<User, ApplicationError> handle(ResetPasswordCommand command);
 
 }

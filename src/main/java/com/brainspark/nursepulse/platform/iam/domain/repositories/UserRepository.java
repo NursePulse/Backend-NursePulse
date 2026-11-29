@@ -15,6 +15,10 @@ public interface UserRepository {
 
     Optional<User> findByVerificationToken(String verificationToken);
 
+    Optional<User> findByResetToken(String resetToken);
+
+    Optional<User> findByEmail(String email);
+
     List<User> findAll();
 
     User save(User user);

@@ -49,6 +49,12 @@ public class UserPersistenceEntity extends AuditableAbstractPersistenceEntity {
     @Column(name = "verification_token_expires_at")
     private java.time.Instant verificationTokenExpiresAt;
 
+    @Column(name = "reset_token", length = 64, unique = true)
+    private String resetToken;
+
+    @Column(name = "reset_token_expires_at")
+    private java.time.Instant resetTokenExpiresAt;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),

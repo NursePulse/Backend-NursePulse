@@ -27,6 +27,8 @@ public final class UserPersistenceAssembler {
         domain.setEmailVerified(entity.isEmailVerified());
         domain.setVerificationToken(entity.getVerificationToken());
         domain.setVerificationTokenExpiresAt(entity.getVerificationTokenExpiresAt());
+        domain.setResetToken(entity.getResetToken());
+        domain.setResetTokenExpiresAt(entity.getResetTokenExpiresAt());
         domain.setRoles(entity.getRoles().stream()
                 .map(RolePersistenceAssembler::toDomainFromPersistence)
                 .collect(java.util.stream.Collectors.toSet()));
@@ -51,6 +53,8 @@ public final class UserPersistenceAssembler {
         entity.setEmailVerified(user.isEmailVerified());
         entity.setVerificationToken(user.getVerificationToken());
         entity.setVerificationTokenExpiresAt(user.getVerificationTokenExpiresAt());
+        entity.setResetToken(user.getResetToken());
+        entity.setResetTokenExpiresAt(user.getResetTokenExpiresAt());
         entity.setRoles(user.getRoles() == null
                 ? new HashSet<>()
                 : user.getRoles().stream()
