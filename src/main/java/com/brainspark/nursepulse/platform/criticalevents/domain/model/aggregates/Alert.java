@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 @Getter
 public class Alert extends AbstractDomainAggregateRoot<Alert> {
 
+    public static final int MAX_RESOLUTION_NOTES_LENGTH = 255;
+
     @Setter
     private Long id;
 
@@ -109,6 +111,11 @@ public class Alert extends AbstractDomainAggregateRoot<Alert> {
 
         if (command.resolutionNotes() == null || command.resolutionNotes().isBlank()) {
             throw new InvalidAlertException("Resolution notes are required");
+        }
+
+        if (command.resolutionNotes().trim().length() > MAX_RESOLUTION_NOTES_LENGTH) {
+            throw new InvalidAlertException(
+                    "Resolution notes must not exceed %d characters".formatted(MAX_RESOLUTION_NOTES_LENGTH));
         }
 
         if (this.status == AlertStatus.CLOSED) {
