@@ -134,6 +134,26 @@ class UserStoryJourneyIntegrationTest {
                 .andExpect(jsonPath("$.oxygenSaturation").value(97));
     }
 
+    // MOB-04: the backend returns and persists the clinical risk; clients only display it.
+    @Test
+    void mob04_backendCalculatesAndPersistsTheClinicalRisk() throws Exception {
+        var patientId = createPatient();
+        var critical = """
+                {"patientId":%d,"nurseId":1,"heartRate":135,"respiratoryRate":16,"systolicPressure":120,
+                 "diastolicPressure":80,"oxygenSaturation":97,"temperature":36.8}""".formatted(patientId);
+
+        mvc.perform(post("/api/v1/vital-sign-records").with(nurse())
+                        .contentType(MediaType.APPLICATION_JSON).content(critical))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.riskLevel").value("CRITICAL"));
+
+        assertEquals(com.brainspark.nursepulse.platform.vitalsigns.domain.model.valueobjects.RiskLevel.CRITICAL,
+                vitalSignRecordRepository.findByPatientId(patientId).get(0).getRiskLevel());
+        mvc.perform(get("/api/v1/vital-sign-records/patients/" + patientId + "/latest").with(doctor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.riskLevel").value("CRITICAL"));
+    }
+
     @Test
     void us16_invalidVitalSignsAnswer400() throws Exception {
         var body = """

@@ -6,6 +6,7 @@ import com.brainspark.nursepulse.platform.vitalsigns.domain.model.commands.Creat
 import com.brainspark.nursepulse.platform.vitalsigns.domain.model.events.VitalSignRecordedEvent;
 import com.brainspark.nursepulse.platform.vitalsigns.domain.model.valueobjects.BloodPressure;
 import com.brainspark.nursepulse.platform.vitalsigns.domain.model.valueobjects.RiskLevel;
+import com.brainspark.nursepulse.platform.vitalsigns.domain.services.ClinicalRiskCalculator;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -65,7 +66,8 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
         this.bloodPressure = command.bloodPressure();
         this.oxygenSaturation = command.oxygenSaturation();
         this.temperature = command.temperature();
-        this.riskLevel = RiskLevel.UNASSESSED;
+        // MOB-04: the clinical risk is computed on the server, never by the clients.
+        this.riskLevel = calculateRiskLevel();
         this.recordedAt = command.recordedAt() != null
                 ? command.recordedAt()
                 : LocalDateTime.now();
@@ -75,6 +77,26 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
                 this.nurseId,
                 this.recordedAt
         ));
+    }
+
+    /** Risk from the measured values (UNASSESSED only when a value is missing). */
+    public RiskLevel calculateRiskLevel() {
+        return ClinicalRiskCalculator.calculate(
+                heartRate,
+                respiratoryRate,
+                bloodPressure != null ? bloodPressure.systolic() : null,
+                bloodPressure != null ? bloodPressure.diastolic() : null,
+                oxygenSaturation,
+                temperature
+        );
+    }
+
+    /**
+     * Risk to expose through the API: the stored value, or, for records saved before the
+     * server computed it (stored as UNASSESSED), the value calculated from the measurements.
+     */
+    public RiskLevel effectiveRiskLevel() {
+        return riskLevel == null || riskLevel == RiskLevel.UNASSESSED ? calculateRiskLevel() : riskLevel;
     }
 
     public VitalSignRecord assignRiskLevel(RiskLevel riskLevel) {
