@@ -8,13 +8,13 @@ public final class CreateAlertCommandFromResourceAssembler {
     private CreateAlertCommandFromResourceAssembler() {
     }
 
-    public static CreateAlertCommand toCommandFromResource(CreateAlertResource resource) {
+    public static CreateAlertCommand toCommandFromResource(CreateAlertResource resource, String authenticatedActor) {
         return new CreateAlertCommand(
                 resource.patientId(),
                 resource.type(),
                 resource.severity(),
                 resource.description(),
-                resource.triggeredBy()
+                authenticatedActor
         );
     }
 }
