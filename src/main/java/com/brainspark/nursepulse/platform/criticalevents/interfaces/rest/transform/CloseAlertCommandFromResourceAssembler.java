@@ -8,10 +8,18 @@ public final class CloseAlertCommandFromResourceAssembler {
     private CloseAlertCommandFromResourceAssembler() {
     }
 
-    public static CloseAlertCommand toCommandFromResource(Long alertId, CloseAlertResource resource, String closedBy) {
+    /**
+     * Builds the command from the payload (resolution notes only) and the authenticated actor,
+     * which is the single source of truth for {@code closedBy}.
+     */
+    public static CloseAlertCommand toCommandFromResource(
+            Long alertId,
+            CloseAlertResource resource,
+            String authenticatedActor
+    ) {
         return new CloseAlertCommand(
                 alertId,
-                closedBy,
+                authenticatedActor,
                 resource.resolutionNotes()
         );
     }
