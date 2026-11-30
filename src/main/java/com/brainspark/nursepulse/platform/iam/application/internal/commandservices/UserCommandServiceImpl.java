@@ -4,6 +4,8 @@ import com.brainspark.nursepulse.platform.iam.application.commandservices.UserCo
 import com.brainspark.nursepulse.platform.iam.application.internal.outboundservices.hashing.HashingService;
 import com.brainspark.nursepulse.platform.iam.application.internal.outboundservices.tokens.TokenService;
 import com.brainspark.nursepulse.platform.iam.domain.model.aggregates.User;
+import com.brainspark.nursepulse.platform.iam.domain.model.commands.ForgotPasswordCommand;
+import com.brainspark.nursepulse.platform.iam.domain.model.commands.ResetPasswordCommand;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.SignInCommand;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.SignUpCommand;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.UpdateUserRolesCommand;
@@ -35,6 +37,7 @@ public class UserCommandServiceImpl implements UserCommandService {
     private final RoleRepository roleRepository;
     private final EmailNotificationService emailNotificationService;
     private final String publicUrl;
+    private final String frontendUrl;
 
     public UserCommandServiceImpl(
             UserRepository userRepository,
@@ -42,13 +45,15 @@ public class UserCommandServiceImpl implements UserCommandService {
             TokenService tokenService,
             RoleRepository roleRepository,
             EmailNotificationService emailNotificationService,
-            @Value("${app.public-url:http://localhost:8080}") String publicUrl) {
+            @Value("${app.public-url:http://localhost:8080}") String publicUrl,
+            @Value("${app.frontend-url:http://localhost:4200}") String frontendUrl) {
         this.userRepository = userRepository;
         this.hashingService = hashingService;
         this.tokenService = tokenService;
         this.roleRepository = roleRepository;
         this.emailNotificationService = emailNotificationService;
         this.publicUrl = publicUrl;
+        this.frontendUrl = frontendUrl;
     }
 
     @Override
@@ -173,6 +178,45 @@ public class UserCommandServiceImpl implements UserCommandService {
         user.setEmailVerified(true);
         user.setVerificationToken(null);
         user.setVerificationTokenExpiresAt(null);
+        return Result.success(userRepository.save(user));
+    }
+
+    @Override
+    @Transactional
+    public Result<Void, ApplicationError> handle(ForgotPasswordCommand command) {
+        var userOptional = userRepository.findByEmail(command.email());
+        if (userOptional.isPresent()) {
+            var user = userOptional.get();
+            user.setResetToken(UUID.randomUUID().toString());
+            user.setResetTokenExpiresAt(Instant.now().plus(1, ChronoUnit.HOURS));
+            var savedUser = userRepository.save(user);
+
+            var resetLink = frontendUrl + "/reset-password?token=" + savedUser.getResetToken();
+            emailNotificationService.sendPasswordResetEmail(savedUser.getEmail(), savedUser.getFirstName(), resetLink);
+        }
+        // Always succeed regardless of whether the email is registered, to avoid user enumeration.
+        return Result.success(null);
+    }
+
+    @Override
+    @Transactional
+    public Result<User, ApplicationError> handle(ResetPasswordCommand command) {
+        var userOptional = userRepository.findByResetToken(command.token());
+        if (userOptional.isEmpty()) {
+            return Result.failure(ApplicationError.notFound("ResetToken", command.token()));
+        }
+
+        var user = userOptional.get();
+        if (user.getResetTokenExpiresAt() == null || user.getResetTokenExpiresAt().isBefore(Instant.now())) {
+            return Result.failure(ApplicationError.businessRuleViolation(
+                    "reset password",
+                    "Reset link has expired"
+            ));
+        }
+
+        user.setPassword(hashingService.encode(command.newPassword()));
+        user.setResetToken(null);
+        user.setResetTokenExpiresAt(null);
         return Result.success(userRepository.save(user));
     }
 

@@ -37,6 +37,16 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByResetToken(String resetToken) {
+        return userPersistenceRepository.findByResetToken(resetToken).map(UserPersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userPersistenceRepository.findByEmail(email).map(UserPersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
     public List<User> findAll() {
         return userPersistenceRepository.findAll().stream().map(UserPersistenceAssembler::toDomainFromPersistence).toList();
     }

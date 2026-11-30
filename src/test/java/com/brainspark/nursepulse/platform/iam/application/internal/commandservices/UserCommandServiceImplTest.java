@@ -54,7 +54,8 @@ class UserCommandServiceImplTest {
                 tokenService,
                 roleRepository,
                 emailNotificationService,
-                "https://backend-nursepulse-qfct.onrender.com"
+                "https://backend-nursepulse-qfct.onrender.com",
+                "https://front-nursepulse.vercel.app"
         );
     }
 

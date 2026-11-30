@@ -27,6 +27,20 @@ public interface UserPersistenceRepository extends JpaRepository<UserPersistence
     Optional<UserPersistenceEntity> findByVerificationToken(String verificationToken);
 
     /**
+     * This method is responsible for finding the user by their password reset token.
+     * @param resetToken The reset token.
+     * @return The user object.
+     */
+    Optional<UserPersistenceEntity> findByResetToken(String resetToken);
+
+    /**
+     * This method is responsible for finding the user by their email.
+     * @param email The email.
+     * @return The user object.
+     */
+    Optional<UserPersistenceEntity> findByEmail(String email);
+
+    /**
      * This method is responsible for checking if the user exists by username.
      * @param username The username.
      * @return True if the user exists, false otherwise.

@@ -33,7 +33,7 @@ class UpdateUserRolesTest {
         userRepository = mock(UserRepository.class);
         roleRepository = mock(RoleRepository.class);
         service = new UserCommandServiceImpl(userRepository, mock(HashingService.class), mock(TokenService.class),
-                roleRepository, mock(EmailNotificationService.class), "https://example.test");
+                roleRepository, mock(EmailNotificationService.class), "https://example.test", "https://front-example.test");
     }
 
     private User nurse(String username) {

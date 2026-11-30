@@ -4,10 +4,14 @@ import com.brainspark.nursepulse.platform.iam.application.commandservices.UserCo
 import com.brainspark.nursepulse.platform.iam.domain.model.aggregates.User;
 import com.brainspark.nursepulse.platform.iam.domain.model.commands.VerifyEmailCommand;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.resources.AuthenticatedUserResource;
+import com.brainspark.nursepulse.platform.iam.interfaces.rest.resources.ForgotPasswordResource;
+import com.brainspark.nursepulse.platform.iam.interfaces.rest.resources.ResetPasswordResource;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.resources.SignInResource;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.resources.SignUpResource;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.resources.UserResource;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.transform.AuthenticatedUserResourceFromEntityAssembler;
+import com.brainspark.nursepulse.platform.iam.interfaces.rest.transform.ForgotPasswordCommandFromResourceAssembler;
+import com.brainspark.nursepulse.platform.iam.interfaces.rest.transform.ResetPasswordCommandFromResourceAssembler;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.transform.SignInCommandFromResourceAssembler;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.transform.SignUpCommandFromResourceAssembler;
 import com.brainspark.nursepulse.platform.iam.interfaces.rest.transform.UserResourceFromEntityAssembler;
@@ -135,6 +139,50 @@ public class AuthenticationController {
                 HttpStatus.CREATED
         );
 
+    }
+
+    /**
+     * Handles a password reset request, sending a reset link by email when the address is registered.
+     * Always responds 200 regardless of whether the email exists, to avoid user enumeration.
+     *
+     * @param resource the account's registered email.
+     * @return 200 OK.
+     */
+    @PostMapping(value = "/forgot-password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+        summary = "Start password reset",
+        description = "Sends a password reset link by email when the address is registered. "
+                + "Always responds 200 to avoid revealing whether an account exists."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Request accepted"),
+            @ApiResponse(responseCode = "400", description = "Malformed request", content = @Content(mediaType = "application/json")),
+    })
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordResource resource) {
+        var command = ForgotPasswordCommandFromResourceAssembler.toCommandFromResource(resource);
+        var result = userCommandService.handle(command);
+        return ResponseEntityAssembler.toResponseEntityFromResult(result, ignored -> null, HttpStatus.OK);
+    }
+
+    /**
+     * Completes a password reset using the token sent by email.
+     *
+     * @param resource the reset token and new password.
+     * @return 200 OK, or an error if the token is invalid or expired.
+     */
+    @PostMapping(value = "/reset-password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+        summary = "Complete password reset",
+        description = "Sets a new password for the account identified by a valid, unexpired reset token."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Password updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid, expired token, or malformed request", content = @Content(mediaType = "application/json")),
+    })
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordResource resource) {
+        var command = ResetPasswordCommandFromResourceAssembler.toCommandFromResource(resource);
+        var result = userCommandService.handle(command);
+        return ResponseEntityAssembler.toResponseEntityFromResult(result, ignored -> null, HttpStatus.OK);
     }
 
     /**

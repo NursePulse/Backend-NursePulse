@@ -66,4 +66,43 @@ public class BrevoEmailNotificationService implements EmailNotificationService {
             log.warn("Failed to send verification email via Brevo to {}: {}", toEmail, exception.getMessage());
         }
     }
+
+    @Override
+    public void sendPasswordResetEmail(String toEmail, String firstName, String resetLink) {
+        if (toEmail == null || toEmail.isBlank()) {
+            log.info("No recipient email provided, skipping password reset email");
+            return;
+        }
+
+        if (senderEmail == null || senderEmail.isBlank()) {
+            log.warn("Brevo sender email is not configured, skipping password reset email to {}", toEmail);
+            return;
+        }
+
+        try {
+            var name = firstName != null ? firstName : "";
+            var htmlContent = "<p>Hola " + name + ", recibimos una solicitud para restablecer tu contrasena en NursePulse.</p>"
+                    + "<p>Si fuiste tu, haz clic en el siguiente boton para elegir una nueva contrasena:</p>"
+                    + "<p><a href=\"" + resetLink + "\" "
+                    + "style=\"display:inline-block;padding:12px 24px;background-color:#0052cc;color:#ffffff;"
+                    + "text-decoration:none;border-radius:6px;font-weight:bold;\">Restablecer contrasena</a></p>"
+                    + "<p>Si el boton no funciona, copia y pega este enlace en tu navegador:<br>" + resetLink + "</p>"
+                    + "<p>Si no solicitaste este cambio, puedes ignorar este correo.</p>";
+
+            restClient.post()
+                    .uri("/smtp/email")
+                    .body(Map.of(
+                            "sender", Map.of("email", senderEmail, "name", "NursePulse"),
+                            "to", java.util.List.of(Map.of("email", toEmail, "name", name)),
+                            "subject", "Restablece tu contrasena en NursePulse",
+                            "htmlContent", htmlContent
+                    ))
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("Password reset email sent successfully via Brevo to {}", toEmail);
+        } catch (RuntimeException exception) {
+            // No revelar fallos de envio al cliente — solo loguear.
+            log.warn("Failed to send password reset email via Brevo to {}: {}", toEmail, exception.getMessage());
+        }
+    }
 }

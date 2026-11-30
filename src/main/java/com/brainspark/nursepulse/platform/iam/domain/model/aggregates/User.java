@@ -39,6 +39,10 @@ public class User extends AbstractDomainAggregateRoot<User> {
     private String verificationToken;
     @Setter
     private java.time.Instant verificationTokenExpiresAt;
+    @Setter
+    private String resetToken;
+    @Setter
+    private java.time.Instant resetTokenExpiresAt;
 
     public User() {
         this.roles = new HashSet<>();
