@@ -44,7 +44,7 @@ class VitalSignServicesTest {
     }
 
     @Test
-    void savesValidRecordWithUnassessedRiskAndCurrentTimestamp() {
+    void savesValidRecordWithServerCalculatedRiskAndCurrentTimestamp() {
         when(repository.save(any(VitalSignRecord.class))).thenAnswer(call -> call.getArgument(0));
 
         var result = commands.handle(valid());
@@ -52,7 +52,8 @@ class VitalSignServicesTest {
         var record = (VitalSignRecord) assertInstanceOf(Result.Success.class, result).value();
         assertEquals(5L, record.getPatientId());
         assertEquals(80, record.getHeartRate());
-        assertEquals(RiskLevel.UNASSESSED, record.getRiskLevel());
+        // MOB-04: normal values -> LOW, computed by the backend (was always UNASSESSED).
+        assertEquals(RiskLevel.LOW, record.getRiskLevel());
         assertNotNull(record.getRecordedAt());
     }
 
