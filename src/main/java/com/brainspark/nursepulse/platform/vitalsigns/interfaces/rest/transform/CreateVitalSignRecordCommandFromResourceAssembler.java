@@ -18,7 +18,8 @@ public final class CreateVitalSignRecordCommandFromResourceAssembler {
                 new BloodPressure(resource.systolicPressure(), resource.diastolicPressure()),
                 resource.oxygenSaturation(),
                 resource.temperature(),
-                resource.recordedAt()
+                resource.recordedAt(),
+                resource.observations()
         );
     }
 }

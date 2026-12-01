@@ -12,7 +12,10 @@ public record CreateVitalSignRecordCommand(Long patientId, Long nurseId,
                                            BloodPressure bloodPressure,
                                            Integer oxygenSaturation,
                                            BigDecimal temperature,
-                                           LocalDateTime recordedAt) {
+                                           LocalDateTime recordedAt,
+                                           String observations) {
+    private static final int MAX_OBSERVATIONS_LENGTH = 1000;
+
     public CreateVitalSignRecordCommand {
         if (patientId == null || patientId <= 0) {
             throw new InvalidVitalSignRecordException("Patient id must be greater than zero");
@@ -40,6 +43,11 @@ public record CreateVitalSignRecordCommand(Long patientId, Long nurseId,
 
         if (temperature == null || temperature.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidVitalSignRecordException("Temperature must be greater than zero");
+        }
+
+        if (observations != null && observations.length() > MAX_OBSERVATIONS_LENGTH) {
+            throw new InvalidVitalSignRecordException(
+                    "Observations must not exceed " + MAX_OBSERVATIONS_LENGTH + " characters");
         }
     }
 }

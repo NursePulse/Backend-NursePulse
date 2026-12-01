@@ -27,6 +27,7 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
     private BigDecimal temperature;
     private RiskLevel riskLevel;
     private LocalDateTime recordedAt;
+    private String observations;
 
     public VitalSignRecord() {
         this.riskLevel = RiskLevel.UNASSESSED;
@@ -43,7 +44,8 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
             Integer oxygenSaturation,
             BigDecimal temperature,
             RiskLevel riskLevel,
-            LocalDateTime recordedAt
+            LocalDateTime recordedAt,
+            String observations
     ) {
         this.id = id;
         this.patientId = patientId;
@@ -55,6 +57,7 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
         this.temperature = temperature;
         this.riskLevel = riskLevel;
         this.recordedAt = recordedAt;
+        this.observations = observations;
     }
 
     public VitalSignRecord(CreateVitalSignRecordCommand command) {
@@ -69,6 +72,7 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
         this.recordedAt = command.recordedAt() != null
                 ? command.recordedAt()
                 : LocalDateTime.now();
+        this.observations = command.observations();
 
         this.registerDomainEvent(new VitalSignRecordedEvent(
                 this.patientId,
@@ -96,7 +100,8 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
             Integer oxygenSaturation,
             BigDecimal temperature,
             RiskLevel riskLevel,
-            LocalDateTime recordedAt
+            LocalDateTime recordedAt,
+            String observations
     ) {
         return new VitalSignRecord(
                 id,
@@ -108,7 +113,8 @@ public class VitalSignRecord extends AbstractDomainAggregateRoot<VitalSignRecord
                 oxygenSaturation,
                 temperature,
                 riskLevel,
-                recordedAt
+                recordedAt,
+                observations
         );
     }
 }

@@ -40,7 +40,7 @@ class VitalSignServicesTest {
 
     private CreateVitalSignRecordCommand valid() {
         return new CreateVitalSignRecordCommand(5L, 1L, 80, 16, new BloodPressure(120, 80), 98,
-                new BigDecimal("36.7"), null);
+                new BigDecimal("36.7"), null, null);
     }
 
     @Test
@@ -62,13 +62,39 @@ class VitalSignServicesTest {
         var temp = new BigDecimal("36.7");
 
         assertThrows(InvalidVitalSignRecordException.class,
-                () -> new CreateVitalSignRecordCommand(5L, 1L, 0, 16, bp, 98, temp, null));
+                () -> new CreateVitalSignRecordCommand(5L, 1L, 0, 16, bp, 98, temp, null, null));
         assertThrows(InvalidVitalSignRecordException.class,
-                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, bp, 101, temp, null));
+                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, bp, 101, temp, null, null));
         assertThrows(InvalidVitalSignRecordException.class,
-                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, null, 98, temp, null));
+                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, null, 98, temp, null, null));
         assertThrows(InvalidVitalSignRecordException.class,
-                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, bp, 98, BigDecimal.ZERO, null));
+                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, bp, 98, BigDecimal.ZERO, null, null));
+    }
+
+    @Test
+    void rejectsObservationsLongerThan1000Characters() {
+        var bp = new BloodPressure(120, 80);
+        var temp = new BigDecimal("36.7");
+        var tooLong = "a".repeat(1001);
+
+        assertThrows(InvalidVitalSignRecordException.class,
+                () -> new CreateVitalSignRecordCommand(5L, 1L, 80, 16, bp, 98, temp, null, tooLong));
+    }
+
+    @Test
+    void savesAndReturnsOptionalObservations() {
+        when(repository.save(any(VitalSignRecord.class))).thenAnswer(call -> call.getArgument(0));
+
+        var command = new CreateVitalSignRecordCommand(5L, 1L, 80, 16, new BloodPressure(120, 80), 98,
+                new BigDecimal("36.7"), null, "Patient reports mild dizziness.");
+        var result = commands.handle(command);
+
+        var record = (VitalSignRecord) assertInstanceOf(Result.Success.class, result).value();
+        assertEquals("Patient reports mild dizziness.", record.getObservations());
+
+        var withoutObservations = (VitalSignRecord) assertInstanceOf(
+                Result.Success.class, commands.handle(valid())).value();
+        assertNull(withoutObservations.getObservations());
     }
 
     @Test

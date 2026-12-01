@@ -25,6 +25,7 @@ public final class VitalSignRecordPersistenceAssembler {
         entity.setTemperature(vitalSignRecord.getTemperature());
         entity.setRiskLevel(vitalSignRecord.getRiskLevel());
         entity.setRecordedAt(vitalSignRecord.getRecordedAt());
+        entity.setObservations(vitalSignRecord.getObservations());
 
         return entity;
     }
@@ -45,7 +46,8 @@ public final class VitalSignRecordPersistenceAssembler {
                 entity.getOxygenSaturation(),
                 entity.getTemperature(),
                 entity.getRiskLevel(),
-                entity.getRecordedAt()
+                entity.getRecordedAt(),
+                entity.getObservations()
         );
     }
 }

@@ -20,7 +20,8 @@ public final class VitalSignRecordResourceFromEntityAssembler {
                 entity.getOxygenSaturation(),
                 entity.getTemperature(),
                 entity.getRiskLevel(),
-                entity.getRecordedAt()
+                entity.getRecordedAt(),
+                entity.getObservations()
         );
     }
 }
