@@ -4,5 +4,6 @@ public record VitalSignRecordResource(Long id, Long patientId, Long nurseId, Int
                                       Integer systolic, Integer diastolic, Integer oxygenSaturation,
                                       java.math.BigDecimal temperature,
                                       com.brainspark.nursepulse.platform.vitalsigns.domain.model.valueobjects.RiskLevel riskLevel,
-                                      java.time.LocalDateTime recordedAt) {
+                                      java.time.LocalDateTime recordedAt,
+                                      String observations) {
 }

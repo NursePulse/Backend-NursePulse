@@ -5,6 +5,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -42,6 +43,9 @@ public record CreateVitalSignRecordResource(
         @DecimalMax("45.0")
         BigDecimal temperature,
 
-        LocalDateTime recordedAt
+        LocalDateTime recordedAt,
+
+        @Size(max = 1000)
+        String observations
 ) {
 }

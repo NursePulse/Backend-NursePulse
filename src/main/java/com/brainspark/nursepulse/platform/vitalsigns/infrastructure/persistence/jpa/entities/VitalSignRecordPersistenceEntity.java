@@ -49,4 +49,7 @@ public class VitalSignRecordPersistenceEntity extends AuditableAbstractPersisten
 
     @Column(nullable = false)
     private LocalDateTime recordedAt;
+
+    @Column(length = 1000)
+    private String observations;
 }
